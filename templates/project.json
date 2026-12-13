@@ -1,0 +1,18 @@
+{
+  "vision": "Help visitors find the next workshop before registration closes.",
+  "measure": "A visitor can choose the right session on the first try.",
+  "constraints": "Plain text only. No personal details.",
+  "roles": {
+    "owner": "sponsor",
+    "architect": "planner",
+    "orchestrator": "lead",
+    "researcher": "scout",
+    "implementer": "builder",
+    "reviewer": "critic"
+  },
+  "alternates": ["relief", "second-builder", "second-planner"],
+  "budget": 8,
+  "lease_seconds": 900,
+  "paths": ["notice.txt", "schedule.txt"],
+  "github_issue": null
+}

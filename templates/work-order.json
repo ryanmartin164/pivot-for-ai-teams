@@ -1,0 +1,14 @@
+{
+  "id": "notice-1",
+  "outcome": "Visitors find the start time.",
+  "assumption": "All visitors use the same local time.",
+  "alternative": "Print a timezone beside each session.",
+  "stop_if": "Visitors join from other time zones.",
+  "scope": "Draft one short notice.",
+  "acceptance": "Name the workshop and show a start time.",
+  "path": "notice.txt",
+  "contains": ["Workshop", "10:00"],
+  "excludes": ["TBD"],
+  "limit": 3,
+  "next": "Check audience location before printing."
+}

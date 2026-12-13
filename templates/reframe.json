@@ -1,0 +1,1 @@
+{"vision":"Help remote visitors join the workshop at the right moment.","measure":"A visitor in a different time zone can identify the start unambiguously.","constraints":"Plain text only. No personal details.","evidence":"Two time zones appear in the simulated visitor panel.","tradeoff":"A longer line reduces ambiguity."}
