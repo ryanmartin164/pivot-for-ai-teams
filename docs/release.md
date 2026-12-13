@@ -1,60 +1,76 @@
-# The Seldon Protocol · 0.1.0-rc.2
+# The Seldon Protocol 1.0.0
 
-## Release note draft
+An architect stays responsible for the user outcome through planning,
+implementation, review and recovery. Any participant can raise a concern.
+The owner decides whether to accept the evidence, change course or stop.
 
-A continuing architect can challenge a plan before and after implementation.
-One project record connects the charter, individual decisions, work, checks,
-independent review and recovery. A new agent can resume from a bounded packet.
-The synthetic workshop exercise demonstrates an owner-approved change of course
-after a successful technical check.
+## What's included
 
-## Publication review
+- A local controller with adaptive review, fenced lead transfers, late work
+  recovery and owner decisions tied to a specific revision.
+- A portable Agent Skill, five optional host packages, project templates,
+  two offline examples and an automated validation suite.
+- Optional Spec Kit and BMad gates, Agent Relay notices, Ariadne proof input,
+  independent verification receipts, GitHub Mission Control and commit status.
+- [Upgrade guidance](protocol.md) for prior local projects.
 
-This source distribution is newly authored. Only entries in release-files.txt
-are eligible. No operational project is included. Templates and the workshop
-scenario are fictional. The archive contains no credential vault, local tracker,
-session transcript, dependency cache or source repository metadata. The
-managed dashboard is opt-in. The source contains public documentation links.
+## Build and audit
 
-The release tool checks the exact tracked file inventory, walks reachable
-history, rejects unlisted files, symlinks, binary data, large files, unexpected
-links, common credential and personal-data patterns, and checks ZIP member
-bytes. Review every file and commit manually as well. Automated patterns cannot
-prove the absence of confidential material or identify every possible name.
-
-From a clean source checkout with Git, run the following. The archive itself
-can be used without Git. This build never pushes, tags or contacts GitHub.
+Start with a clean Git checkout. The resulting ZIP runs without Git.
+The build never pushes, tags or contacts GitHub.
 
 ~~~sh
-python3 -m unittest discover -s tests -v
-python3 examples/demo.py
-python3 tools/release.py
+python3 -B -m unittest discover -s tests -v
+python3 -B examples/demo.py
+python3 -B examples/strategic.py
+python3 -B tools/release.py
+(cd dist && shasum -a 256 -c the-seldon-protocol-1.0.0.zip.sha256)
 ~~~
 
-## Dependency and license review
+On Linux, use sha256sum in place of shasum -a 256. Compare the digest against
+an independently obtained trusted value when authenticity matters. A checksum
+stored beside an archive detects corruption but cannot establish authorship.
 
-| Item | Use and distribution | Review |
+The release tool checks the exact tracked file inventory, walks reachable
+commits, scans past and present contents, rejects unlisted files, symlinks,
+binary data, large files, unexpected URLs and common personal data or credential
+patterns, checks Python imports and compares every ZIP member with Git. The
+retired license proposal is allowed only at its reviewed historical blob ID.
+Review contributor identities, history, changes, links, generated output and
+dependencies manually as well. Automated scans cannot identify every secret.
+Never ship project records, raw logs, private templates, vaults or an entire
+build directory. Only the named archive and checksum are release assets.
+
+## License and dependency inventory
+
+Original source, templates, skills and documentation use the [MIT license](../LICENSE).
+The local core needs Python 3.12 or newer on macOS or Linux and imports only
+the [Python standard library](https://docs.python.org/3/license.html) plus
+local modules. The interpreter and [Git](https://git-scm.com/about/free-and-open-source)
+are separate tools. No third-party runtime, SDK, source, assets or dependency
+tree is bundled. Host products and remote services have separate terms.
+The CI workflow references pinned versions of [checkout](https://github.com/actions/checkout)
+and [setup-python](https://github.com/actions/setup-python). Neither action
+runs in the local product.
+
+| Optional interface | License reviewed | How the interface is used |
 |---|---|---|
-| Project source, skill, tests, manifests and docs | Original text and code shipped in the source ZIP | MIT proposed. Confirm ownership and adopt license before publishing. |
-| Python standard library | Local runtime and tests, no interpreter or libraries bundled | [Python license](https://docs.python.org/3/license.html). No third-party packages required. |
-| Git | Local release inspection through the system command, no Git code shipped | [Git licensing](https://git-scm.com/about/free-and-open-source). No redistribution in this package. |
-| Optional hosts and GitHub API | Separately provided services, no SDK or host runtime included | Subject to the operator's service agreements. No vendor assets or schema files redistributed. |
+| [Spec Kit](https://github.com/github/spec-kit/blob/425e9b14305d3e19547f36b9371c849c96fe6a74/LICENSE) | MIT | Original workflow overlay and local feature hash |
+| [BMad Method](https://github.com/bmad-code-org/BMAD-METHOD/blob/466d3822ba28eeff215d08a52500b2aa4df06cf3/LICENSE) and [BMad Loop](https://github.com/bmad-code-org/bmad-loop/blob/85a98b28b8f7636c7be9e3fbc4ae2ae22b869a44/LICENSE) | MIT, separate trademark notices | Story snapshot and original plugin configuration |
+| [Agent Relay CLI](https://github.com/AgentWorkforce/relay/blob/c62ad41536525a809b5b47bc9b8786d9f21b6e98/packages/cli/LICENSE) | Apache-2.0 | Optional subprocess call to an existing installation |
+| [Ariadne](https://github.com/haha-systems/ariadne/blob/c5085585bcd10c81705f9c19addfc186297e949a/LICENSE) | Apache-2.0 | Read-only JSON proof input |
 
-Review the import inventory and any new dependency on each release. The proposed
-license is a recommendation for the owner. No trademark clearance is claimed.
+Names identify compatibility only. No endorsement or trademark clearance is
+claimed. Recheck exact versions, terms and dependencies before distributing
+any third-party code.
 
-## Remaining launch gates
+## Operational limits
 
-1. Confirm the public name, repository slug, package names and licensing rights.
-   The Seldon Protocol is the working title. Existing Seldon software creates
-   potential confusion. The skill identifier stays vision-relay for compatibility.
-2. Confirm authorship and license, inspect final files and credentials policy,
-   then rebuild and test the exact renamed archive.
-3. Repeat the field workflow using the packaged controller and synthetic data. Test on each intended host and a private disposable issue.
-   A mock API test cannot demonstrate live permissions or installation.
-4. Get explicit owner approval for the exact public repository, archive and
-   announcement. Publish only the reviewed release after that decision.
-
-This candidate handles a single serial order, local text checks and explicit
-handoffs. It has no general-purpose sandbox, distributed consensus, identity
-provider, live cost meter, unattended polling or guaranteed remote delivery.
+This release targets a single trusted controller and one active order.
+It cannot supervise independent controllers, confine unrestricted external
+workers, authenticate a chat author, guarantee message delivery or measure
+provider bills. The test suite exercises the host commands with synthetic
+inputs, mock network responses and local subprocesses. Verify actual host
+versions, permissions, delivery, isolation and repository protections in a
+private test environment before relying on them. No automation publishes
+the product or changes repository visibility.

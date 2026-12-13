@@ -1,0 +1,16 @@
+{
+  "id": "clock-1",
+  "mode": "strategic",
+  "outcome": "Convert a UTC hour to a local hour.",
+  "assumption": "The caller already knows the whole-hour UTC offset.",
+  "alternative": "Use a full calendar with named zones.",
+  "stop_if": "The caller needs a date or a fractional offset.",
+  "scope": "One arithmetic helper. No deployment.",
+  "acceptance": "Check midnight both ways and noon, then compare all 24 hours at integer offsets -12 through +14 against datetime.",
+  "path": "clock.py",
+  "contains": ["def local_hour("],
+  "excludes": ["TODO"],
+  "checks": ["local-hour"],
+  "limit": 3,
+  "next": "Test the helper before considering any interface."
+}

@@ -58,3 +58,61 @@ can leave the remote outcome unknown. Inspect before retrying. Keep the issue
 dedicated to the adapter. Human edits to its body can be lost. Save the receipt
 privately. Publication does not change project state. There is no reverse sync
 or automated GitHub Projects administration.
+
+## Enforce acceptance before a handoff
+
+On the trusted controller, build a JSON target from the independently
+expected order ID, artifact SHA-256 and, when pinned, commit SHA. Verify
+the artifact bytes yourself. For example, an unpinned target can use this
+shape with the example digest replaced.
+
+~~~json
+{"order":"notice-2","sha256":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}
+~~~
+
+Run `python3 relay.py "$project" gate @target.json` directly before using
+the artifact. Stop on a nonzero exit. A fresh acceptance must match every
+field. Compare the expected target from the release process with Seldon.
+Copying the current packet's acceptance back into the gate would miss an
+unintended change to the release target. A successful read reserves no lock
+on later external actions.
+
+## Optional GitHub commit status
+
+This is separate from the dashboard. Add `"status_repo": "sample/work"` to
+the private project configuration before initialization. Use an order that
+pins an existing commit and defines required external checks. Verify the
+repository, checkout, manifest and logs before acceptance. The status is
+pending during review, success on current acceptance and failure on a stopped
+order. A status does not by itself prevent merging.
+
+~~~sh
+python3 relay.py "$project" status-preview
+~~~
+
+Read the target repository, commit, revision and entire body. To send this
+one status, use the preview's sha256 for reviewed_digest and its revision
+for reviewed_revision. The owner supplies GITHUB_TOKEN with commit statuses
+write access to only this repository through a protected environment.
+
+~~~sh
+python3 relay.py "$project" publish-status "{\"sha256\":\"$reviewed_digest\"}" --key "$vault/sponsor.key" --at "$reviewed_revision"
+~~~
+
+The adapter makes a single [commit status request](https://docs.github.com/en/rest/commits/statuses).
+A network error can leave a status on GitHub. Check before retrying.
+For GitHub enforcement, configure [protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
+to require `seldon/acceptance` from a trusted source, restrict bypasses and
+separate the publisher credential from workers. Test the protection in a
+disposable branch. Restrict all other actors who could set the same status.
+
+**A status is a snapshot.** A later local decision cannot automatically
+revoke a previously posted success. Publish pending before reconsidering the
+same commit. Recheck the current local gate and head commit at release time.
+Avoid reusing a status context across unrelated projects on the same commit.
+
+## Connect other tools
+
+- [Spec Kit workflows, BMad Method stories and BMad Loop](methods.md)
+- [Direct Agent Relay notices](messaging.md)
+- [Ariadne proof and independently observed test results](evidence.md)

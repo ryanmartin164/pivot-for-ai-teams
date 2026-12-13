@@ -1,0 +1,20 @@
+id: seldon
+extends: speckit
+priority: 5
+enabled: true
+edits:
+  - insert_after: tasks
+    step:
+      id: seldon-plan-review
+      type: gate
+      message: "Review the plan, obtain authorization, dispatch one ticket and pin it before continuing."
+      options: [approve, reject]
+      on_reject: abort
+  - insert_before: implement
+    step:
+      id: seldon-begin
+      type: shell
+      strict: true
+      env:
+        SELDON_REQUEST: "{{ inputs.spec }}"
+      run: 'case "$SELDON_HOME" in /*) python3 -I -B "$SELDON_HOME/integrations/methods/bridge.py" gate speckit ;; *) exit 1 ;; esac'

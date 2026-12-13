@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "vision-relay",
-  "version": "0.1.0-rc.2",
+  "version": "1.0.0",
   "description": "The Seldon Protocol keeps the architect involved across planning, handoffs and independent review."
 }

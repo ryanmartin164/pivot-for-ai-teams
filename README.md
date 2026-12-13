@@ -8,15 +8,23 @@ the evidence changes. You decide when to change course.
 
 [Read the vision and why this exists](VISION.md)
 
-The architect stays with the project. A builder can deliver exactly what was
-requested, a verifier can pass it, and an independent reviewer can confirm the
-result. The architect still has to explain whether the result serves the user.
-The human owner decides what happens next.
+**The Seldon Protocol** is a model-agnostic governance layer for AI development.
+Keep your existing planning method and coding tools. One local controller
+records the user outcome, the work you authorized and the evidence for each
+decision. When a key assumption changes, any participant can pause the work.
+The architect recommends whether to continue, pivot or stop. You decide.
 
-This local release candidate coordinates a single active work order using plain
-files and Python. Use ChatGPT to explore alternatives, a coding agent to do
-bounded work and a different agent to challenge it. You can change providers
-between steps. All participants can flag a reason to pause.
+An architect in ChatGPT, a coding agent in a terminal and a reviewer from
+another provider can share a project without sharing a conversation. If a
+session ends, a replacement can recover the exact ticket, draft and next step.
+
+| If you already use | What Seldon adds |
+|---|---|
+| A plain task list | [One approved work order at a time](docs/protocol.md), with a cap and a reason to reconsider |
+| Spec Kit or BMad | [A check before implementation](docs/methods.md) that the plan still matches what the owner approved |
+| Agent Relay | [Direct notices](docs/messaging.md) that point agents back to current project decisions |
+| Ariadne or a separate test runner | [Evidence checks](docs/evidence.md) against the exact submission and required tests |
+| GitHub | [A minimal dashboard and commit status](docs/integrations.md) under owner control |
 
 ## Try it in one minute
 
@@ -25,6 +33,7 @@ No dependency install, account, API key or network connection is needed.
 
 ~~~sh
 python3 examples/demo.py
+python3 examples/strategic.py
 python3 -m unittest discover -s tests -v
 ~~~
 
@@ -33,7 +42,21 @@ and time. A remote visitor could still miss it. After two agent handoffs,
 the architect challenges the original premise. The owner stops that order,
 approves a new goal and accepts a separate draft with a time zone. The
 demo uses scripted actors and a new worker process. It makes no claim about
-how a live model or a real visitor would respond.
+how a live model or a real visitor would respond. [View its Mission Control dashboard](docs/mission-control.md).
+
+The [second exercise](docs/strategic-demo.md) runs code from a fixed example
+twice, using three boundary cases and 648 calendar comparisons. The hour is
+correct in every case. A visitor could still turn up a day late. The owner
+accepts the arithmetic helper and leaves the visitor-facing question open.
+
+## Choose how much review the work needs
+
+**Standard** work goes through verification, a separate technical review and
+an architect's assessment. **Strategic** work adds independent reproduction,
+a concrete failure scenario and the next experiment. **Lightweight** review
+is available for explicitly allowed one-unit text edits. Every mode needs
+owner authorization and a separate acceptance decision. New risks and failed
+checks can increase the level of review during the work.
 
 ## Start a project
 
@@ -95,8 +118,9 @@ A read-only architect needs neither a shell nor a credential.
 - [Actions, role transfers and evidence](docs/protocol.md)
 - [Host packages and GitHub Mission Control](docs/integrations.md)
 - [Release checks, dependencies and limits](docs/release.md)
-- [Proposed license](LICENSE.proposed.md)
+- [MIT license](LICENSE)
 
-This candidate is for a trusted operator and small text deliverables. It does
-not run arbitrary commands, spawn paid agents or publish by default. Use an
-isolated account for each untrusted worker and keep the controller separate.
+Version 1.0 uses one trusted controller on macOS or Linux. A submission can
+be a small text artifact or a manifest for a larger, pinned Git commit. The
+controller never runs submitted code, starts paid agents or publishes by
+default. Isolate workers and keep the controller and credentials separate.

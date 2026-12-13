@@ -1,0 +1,12 @@
+{
+  "done": "Read the current ticket and compared the draft with the last checkpoint.",
+  "evidence": "The controller shows one reservation. The worker confirmed the pause.",
+  "blockers": "No blockers observed.",
+  "questions": "Does the time need a zone?",
+  "next": "Recover the draft under the existing ticket.",
+  "avoid": "Do not send the announcement or issue another ticket.",
+  "draft": "Workshop at 10:00",
+  "workers": "The previous worker stopped. The successor has not started.",
+  "changes": "The draft is the only change. No external side effects.",
+  "costs": "One reserved unit, no additional charges observed."
+}

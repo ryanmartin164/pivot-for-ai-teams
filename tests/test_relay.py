@@ -62,6 +62,11 @@ class Controller(unittest.TestCase):
         self.assertEqual(result["spent"], 2)
         self.assertEqual(result["revision"], 26)
         self.assertEqual(result["artifact"]["author"], "second-builder")
+        dashboard = (self.root / "scenario/project/.relay/MISSION_CONTROL.md").read_text()
+        self.assertIn("1 | stopped | retired", dashboard)
+        self.assertTrue((relay.BASE / "docs/mission-control.md").read_text().endswith(dashboard))
+        approved = result["acceptance"]
+        self.assertTrue(relay.run(self.root / "scenario/project", "gate", approved)["accepted"])
 
     def test_no_prior_conversation_or_views(self):
         self.dispatched()
@@ -93,7 +98,7 @@ class Controller(unittest.TestCase):
             self.denied("lead", "dispatch", template("dispatch"))
             self.go("lead", "claim")
             self.denied("lead", "dispatch", template("dispatch"))
-            self.go("lead", "resume", template("checkpoint"))
+            self.go("lead", "resume", template("resume"))
             self.denied("lead", "dispatch", template("dispatch"), epoch=first["epoch"])
             self.go("lead", "dispatch", template("dispatch"))
 
@@ -103,7 +108,7 @@ class Controller(unittest.TestCase):
         self.go("sponsor", "assign", template("assignment", role="orchestrator", to="relief"))
         self.denied("lead", "claim")
         self.go("relief", "claim")
-        self.go("relief", "resume", template("checkpoint"))
+        self.go("relief", "resume", template("resume"))
         self.denied("relief", "dispatch", template("dispatch", ticket="other"))
         self.go("builder", "submit", template("submission"))
         self.denied("builder", "submit", template("submission"))

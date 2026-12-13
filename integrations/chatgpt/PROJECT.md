@@ -17,10 +17,15 @@ operator. Copy revision and snapshot verbatim. Set action to one of the followin
 and put its fields inside data. Use the attached template if one is supplied.
 
 - propose uses id, outcome, assumption, alternative, stop_if, scope, acceptance,
-  path, contains, excludes, limit and next. Ask for the allowed paths and budget.
+  path, contains, excludes, limit and next. Read the allowed paths and budget.
+  Prefer standard review. Flag risks and include mode and checks where appropriate.
+  Require external checks for code, method bindings and pinned commits.
 - signal uses observation, evidence, impact and next. This pauses open work.
+- escalate uses reason to request strategic review whenever warranted.
 - assess uses direction (continue, pivot or stop), finding, impact, options and
   recommendation. Explain whether passing every check would actually solve the problem.
+  In strategic mode include failure_scenario and experiment. Describe the smallest
+  experiment that would make us change our minds.
 - reframe uses vision, measure, constraints, evidence and tradeoff after the order closes.
 
 Never request credentials. Never claim a reply has been applied until you see

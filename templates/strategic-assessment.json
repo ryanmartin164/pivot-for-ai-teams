@@ -1,0 +1,9 @@
+{
+  "direction": "pivot",
+  "finding": "A correct hour can point at the wrong day.",
+  "impact": "Some remote visitors could still miss the session.",
+  "options": "Keep the hour only, add the date, or switch to localized calendars.",
+  "recommendation": "Stop this draft and test a version with the full date and zone.",
+  "failure_scenario": "A remote visitor joins the day after the event.",
+  "experiment": "Ask a visitor across midnight to choose the right date and time."
+}

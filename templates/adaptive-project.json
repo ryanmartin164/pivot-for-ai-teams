@@ -1,0 +1,20 @@
+{
+  "vision": "Help remote workshop visitors choose the right start time.",
+  "measure": "Visitors join on the correct day and hour.",
+  "constraints": "Synthetic examples only. No deployment or external messages.",
+  "roles": {
+    "owner": "sponsor",
+    "architect": "planner",
+    "orchestrator": "lead",
+    "researcher": "scout",
+    "implementer": "builder",
+    "reviewer": "critic"
+  },
+  "alternates": ["relief", "second-builder", "second-planner"],
+  "budget": 8,
+  "lease_seconds": 900,
+  "paths": ["notice.txt", "typo.md", "clock.py"],
+  "lightweight_paths": ["typo.md"],
+  "strategic_units": 4,
+  "github_issue": null
+}

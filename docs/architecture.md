@@ -12,14 +12,16 @@ user outcome with the new information. These roles use different credentials.
 |---|---|---|
 | Proposal | Which assumption would change our choice? | Scope, alternative, stop condition, test and cap |
 | During work | What have we learned that changes the odds? | Checkpoint, observation, research or risk |
-| Verification | What actually ran and on which bytes? | Missing and forbidden strings, pass flag and SHA-256 |
+| Verification | What actually ran and on which bytes? | Submission digest, text results, any required test receipts and independent reproduction |
 | Review | How could the test be misleading? | Independent challenge, citation, verdict and recommendation |
 | Reflection | Should we continue, change course or stop? | Options, expected impact and architect recommendation |
 | Owner decision | What exactly may happen now? | Reference, rationale, actor, time, revision and outcome |
 
 Every submitted research finding during an open order, reported risk, failed
-verification and review forces reflection. A new signal invalidates even an
-assessment awaiting an owner vote. On a pivot the owner closes the old scope.
+verification and technical review forces reflection. A new finding or risk
+retires prior verification, review and even an assessment awaiting an owner
+vote. After a decision to continue, a submitted artifact must be checked again.
+On a pivot the owner closes the old scope.
 The architect can propose a new charter or a narrower experiment. Adopting a
 charter and authorizing execution are separate votes. Closing an order never
 authorizes another. An owner may stop at any time. For a disputed recommendation,
@@ -29,6 +31,39 @@ For longer projects, split work at consequential decisions. At every checkpoint
 ask whether the assumed user, goal, constraints or cost changed. Call signal
 immediately if they did. In the absence of observations no software can infer
 that the plan has become wrong. A heartbeat only proves a recorded event.
+
+## Where to put the controller
+
+Keep existing development tools on the worker side. Seldon connects the
+decisions they need before they start with the evidence they return afterward.
+
+~~~text
+Human owner  <---- options and consequences ----  Continuing architect
+     |                                                     ^
+ authorize, stop, accept                          reconsider evidence
+     v                                                     |
+Local project record  <---- checks and challenge ----  Independent reviewer
+     |                         ^                          + researcher
+ one active ticket             |                            |
+     v                         |                       reproduce
+Orchestrator  ---->  Isolated builder and test environment  -+
+~~~
+
+Turn on only the adapters you need. The [method gates](methods.md) bind an
+existing plan to an authorized start. [Direct notices](messaging.md) can
+prompt a packet read. [Evidence receipts](evidence.md) bind test results to
+an artifact. The [GitHub views](integrations.md) expose a small subset.
+No vendor stores the authoritative decision or holds a permanent role.
+
+## Match review to consequence
+
+The default is standard review. The owner may allow a narrow exception for
+one-unit text edits. The architect still proposes the task, and the owner
+still decides whether to accept it. A risk, finding or failed check removes
+this exception. The strategic path requires reproduction by the researcher
+and an architect's description of a potential failure and a next experiment.
+The architect or any other active participant can escalate an order. The
+level cannot drop mid-order. See [configuration and triggers](protocol.md).
 
 ## One authoritative record
 
@@ -45,7 +80,8 @@ evidence in events and results. UTC event times are Unix seconds. Revisions give
 the definitive sequence. Each event captures the phase and next gate. The
 checkpoint adds the exact next task, draft, unknowns and precautions. activity.jsonl
 and all Markdown views can be regenerated. Use refresh after a crash. Views may
-lag a committed record. The inbox snapshot changes with every recorded write.
+lag a committed record. Every write advances the revision. A routine lead
+heartbeat preserves the material snapshot used by detached reviewers.
 No live chat, remote issue, Git branch or model memory can overwrite the record.
 
 ## Failover drill
@@ -56,8 +92,12 @@ No live chat, remote issue, Git branch or model memory can overwrite the record.
 2. For a planned transfer, checkpoint and release. If the lead disappears, the
    owner can assign an enrolled alternate immediately. This revokes the old lease.
    An expired lead may reclaim with its current credential if still assigned.
-3. Claim and read the new epoch. Record a resume checkpoint before further lead
-   work. Preserve the open ticket and draft. An assigned replacement builder can
+3. Claim and read the new epoch. Record a resume checkpoint including live
+   workers, changes and costs before further lead work. When a lead is absent,
+   the controller holds one late submission against the outstanding ticket. Only
+   its hash appears in the packet until recovery. Resuming promotes it to a
+   submission for verification and preserves any unresolved strategic pause.
+   Preserve the open ticket and draft. An assigned replacement builder can
    submit that same ticket. Never reissue it. If the work is lost, confirm no
    effects remain and have the owner reconcile the ticket before a fresh dispatch.
    Charges remain reserved. A stopped order retires its ticket.
@@ -85,8 +125,8 @@ a clean directory and the demo starts a worker with no conversation.
 | Frozen paths, checks, revision, phases and ticket uniqueness | External processes stay inside their own OS sandbox |
 | One logical text artifact per order, held as data | Check that claimed evidence is relevant and complete |
 | Units reserved before dispatch, order and project caps | Choose units, meter actual provider charges and halt external jobs |
-| Required review and reflection, rejection of stale replies | Report surprises promptly, challenge assumptions sincerely |
-| Managed issue target, owner key and current preview digest | Protect Git access, inspect content and authorize each external release |
+| Mode requirements, review roles, required evidence fields and stale reply rejection | Report surprises promptly, check logs independently and challenge assumptions sincerely |
+| Managed issue or status target, owner key and current preview digest | Protect Git access, inspect content and authorize each external release |
 
 Use a trusted operator account for the controller. Give workers only a reviewed
 packet and import their replies. Someone with direct write access to the tracker

@@ -9,8 +9,13 @@ from urllib.parse import urlsplit
 from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "the-seldon-protocol-0.1.0-rc.2"
+NAME = "the-seldon-protocol-1.0.0"
+RETIRED = {("LICENSE.proposed.md", "b7fb24f0b33e10ad498ea9b2957a4f2e2494e14e")}
+SOURCES = {"AgentWorkforce/relay", "github/spec-kit", "bmad-code-org/BMAD-METHOD",
+           "bmad-code-org/bmad-loop", "haha-systems/ariadne", "actions/checkout",
+           "actions/setup-python"}
 DOMAINS = {"agent-plugins.org", "agentskills.io", "opensource.org", "docs.python.org",
+           "github.github.io", "docs.bmad-method.org",
            "git-scm.com", "developers.openai.com", "learn.chatgpt.com", "help.openai.com",
            "code.claude.com", "docs.openclaw.ai", "hermesagent.com", "docs.github.com"}
 PATTERNS = [
@@ -20,7 +25,7 @@ PATTERNS = [
     r"(?i)(?:password|api_key|secret|token)\s*[:=]\s*['\"][^'\"]{12,}",
     r"(?i)(?:/Users/|/home/|file://|ssh://|git@)[a-z0-9._/-]+|localhost:\d+",
 ]
-LOCAL = {"relay", "views", "tools", "examples", "integrations"}
+LOCAL = {"relay", "views", "tools", "examples", "integrations", "governance", "evidence"}
 
 
 def check(ok, why):
@@ -39,8 +44,11 @@ def scan(name, data):
         check(not re.search(pattern, text), "sensitive pattern: " + name)
     for url in re.findall(r"https?://[^\s\"'<>)]+" , text):
         target = urlsplit(url)
-        check((target.scheme == "https" and target.netloc in DOMAINS) or
-              url == "https://github.com/AgentWorkforce/relay", "unreviewed URL: " + name)
+        github = (target.netloc == "github.com" and not target.query and
+                  ".." not in target.path and "%" not in target.path and
+                  "/".join(target.path.split("/")[1:3]) in SOURCES)
+        check(target.scheme == "https" and (target.netloc in DOMAINS or github),
+              "unreviewed URL: " + name)
     if name.endswith(".py"):
         for node in ast.walk(ast.parse(text)):
             if isinstance(node, (ast.Import, ast.ImportFrom)):
@@ -64,7 +72,8 @@ def release():
         for row in git("ls-tree", "-r", rev).decode().splitlines():
             header, name = row.split("\t", 1)
             mode, kind, oid = header.split()
-            check(mode == "100644" and kind == "blob" and name in names, "unapproved history: " + name)
+            check(mode == "100644" and kind == "blob" and
+                  (name in names or (name, oid) in RETIRED), "unapproved history: " + name)
             if (name, oid) not in blobs:
                 scan(name, git("cat-file", "blob", oid))
                 blobs.add((name, oid))

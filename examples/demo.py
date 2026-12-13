@@ -39,7 +39,7 @@ def demo(root):
     do("sponsor", "assign", template("assignment"))
     do("relief", "claim")
     previous = run(project, "packet")["checkpoint"]
-    do("relief", "resume", {k: previous[k] for k in template("checkpoint")} |
+    do("relief", "resume", template("resume") | {k: previous[k] for k in template("checkpoint")} |
        {"done": "Checked the open ticket.", "next": "Recover the existing draft."})
     subprocess.run([sys.executable, str(BASE / "examples/replacement.py"), str(project),
                     str(vault / "second-builder.key")], check=True)
