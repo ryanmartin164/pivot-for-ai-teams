@@ -3,7 +3,7 @@
 Use Python 3.12+ on a local POSIX filesystem supporting flock on directories.
 The CLI accepts PROJECT ACTION followed by one JSON object or @file. It prints
 a JSON packet on successful local changes. A refused transition exits nonzero.
-For Python adapters call relay.run(project, action, data, key=path, at=revision,
+For Python adapters call pivot.run(project, action, data, key=path, at=revision,
 epoch=number). Do not call the internal transition function directly.
 After any I/O error read packet before retrying. The commit may have succeeded.
 
@@ -112,10 +112,31 @@ The acceptance field and gate refer only to an acceptance at the current
 revision. A later record, including a new research result or assignment,
 retires that gate. Historical results remain available.
 
-## Upgrade from a release candidate
+## Upgrade an existing project to PIVOT
 
-Stop the old controller, take separate backups of the tracker and vault,
-then run packet and refresh with the new controller. Version 1 records are
+Stop the previous controller and back up the project and vault separately.
+Run `python3 pivot.py "$project" packet` and check the revision, active
+ticket and last decision. Use `refresh` to rebuild the read-only views.
+The command `python3 pivot.py --version` identifies the installed controller.
+
+New projects use `.pivot/`. The 1.0 entry point `relay.py` still works.
+PIVOT opens an existing `.relay/` directory in place, preserving the tracker,
+lease, checkpoints, message format and duplicate notice markers. Leave that
+directory intact. Do not run init again or copy a second live controller.
+If both directories exist the controller refuses to choose between them.
+Keep both directory names out of version control in your own workspace.
+
+For installed integrations, replace the old skill and host packages with
+`pivot-for-ai-teams`. Replace any existing method hooks with the
+[PIVOT hooks](methods.md) and use `PIVOT_HOME` and `PIVOT_RUN`.
+Do not start an already claimed ticket again. For protected branches,
+verify the new [pivot/acceptance status](integrations.md) on a test commit
+and require it before removing the old check. Use the new preview digest
+when publishing the renamed dashboard.
+
+### Earlier release candidate records
+
+For projects created before 1.0, version 1 records are
 read conservatively and stored as version 2 on the next successful transition.
 Open orders require fresh reflection and any previously authorized order
 also needs lead recovery. Stop legacy Python orders and propose new checks.

@@ -28,7 +28,7 @@ the draft as data. It never runs the submitted artifact.
 
 ~~~sh
 work=$(mktemp -d)
-python3 relay.py "$project" packet > "$work/packet.json"
+python3 pivot.py "$project" packet > "$work/packet.json"
 python3 - "$work/packet.json" > "$work/smoke.log" 2>&1 <<'PY'
 import json, sys
 with open(sys.argv[1], encoding="utf-8") as stream:
@@ -65,7 +65,7 @@ receipt, submit the actual finding, including any failure.
 
 ~~~sh
 revision=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["revision"])' "$work/packet.json")
-python3 relay.py "$project" attest "@$work/report.json" \
+python3 pivot.py "$project" attest "@$work/report.json" \
   --key "$vault/critic.key" --at "$revision"
 ~~~
 
@@ -90,7 +90,7 @@ alone cannot establish truth.
 ## Optional Ariadne input
 
 Append `--ariadne proof/summary.json 17 run_93` to both evidence commands,
-using independently confirmed task and run IDs. Seldon compares them to the
+using independently confirmed task and run IDs. PIVOT compares them to the
 summary, records its SHA-256 and CI fields and ignores agent-authored
 walkthroughs and links. A failed upstream CI result or positive failure count
 blocks a pass even with a green local result. A native pass alone never

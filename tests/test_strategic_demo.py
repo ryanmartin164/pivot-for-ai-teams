@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from examples import strategic
-from relay import run
+from pivot import run
 
 
 class StrategicDemo(unittest.TestCase):

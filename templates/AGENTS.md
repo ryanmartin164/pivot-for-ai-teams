@@ -1,6 +1,6 @@
 # Starting or resuming work
 
-Use the installed relay.py against the project directory. Read the current packet first.
+Use the installed pivot.py against the project directory. Read the current packet first.
 Compare its revision and artifact digest with the assignment. Check the vision, measure,
 constraints, your role, exact authorized work and unresolved risks. Read only the linked
 evidence you need. The tracker is authoritative if a derived view lags. Stop on ambiguity.

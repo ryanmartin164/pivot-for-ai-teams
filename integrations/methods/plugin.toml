@@ -1,11 +1,11 @@
 [plugin]
-name = "seldon"
-version = "1.0.0"
+name = "pivot"
+version = "1.1.0"
 api_version = 1
 description = "Claim one authorized story or ticket before development."
 
 [hooks.pre_story]
-cmd = 'case "$SELDON_HOME" in /*) python3 -I -B "$SELDON_HOME/integrations/methods/bridge.py" gate bmad ;; *) exit 1 ;; esac'
+cmd = 'case "$PIVOT_HOME" in /*) python3 -I -B "$PIVOT_HOME/integrations/methods/bridge.py" gate bmad ;; *) exit 1 ;; esac'
 timeout_sec = 30
 blocking = true
 fail_closed = true

@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 from urllib.parse import urlsplit
 
-import relay
+import pivot
 
 
 # A notice invites a human or agent to consult the authoritative packet.
@@ -19,24 +19,26 @@ TOPICS = {
     "handover": ("orchestrator", None),
     "attention": (None, None),
 }
-PROTOCOL = "seldon.notice.v1"
+PROTOCOL = "pivot.notice.v1"
+LEGACY_PROTOCOL = "seldon.notice.v1"  # Existing projects keep their deduplication keys.
 UNCERTAIN = "Delivery unknown. Check the recipient's inbox before any further action."
 ROUTING = ("RELAY_AGENT_TOKEN", "RELAY_WORKSPACE_KEY", "RELAY_BASE_URL")
 
 
 def notice(project, role, topic):
-    p = relay.run(project, "packet")
-    if role not in relay.ROLES or topic not in TOPICS:
+    p = pivot.run(project, "packet")
+    if role not in pivot.ROLES or topic not in TOPICS:
         raise ValueError("Unknown role or topic")
     target, phase = TOPICS[topic]
     if (target and target != role) or (phase and phase != p["phase"]):
         raise ValueError("Topic incompatible with the role or current phase")
     recipient = p["roles"][role]
-    if not relay.identifier(recipient):
+    if not pivot.identifier(recipient):
         raise ValueError("Invalid recipient")
-    body = dict(protocol=PROTOCOL, role=role, topic=topic)
+    protocol = LEGACY_PROTOCOL if pivot.store_for(project).name == ".relay" else PROTOCOL
+    body = dict(protocol=protocol, role=role, topic=topic)
     # Bind to one project state and address, without exposing the packet digest.
-    body["id"] = relay.digest(relay.encode([body, recipient, p["snapshot"]]))
+    body["id"] = pivot.digest(pivot.encode([body, recipient, p["snapshot"]]))
     return dict(recipient=recipient, body=body)
 
 
@@ -57,7 +59,7 @@ def _preview(project, role, topic, env):
     token, workspace, url = (env.get(k, "") for k in ROUTING)
     if (token and workspace and token == token.strip() and workspace == workspace.strip()
             and _https_origin(url)):
-        material = relay.encode([proposed, workspace, url]).encode()
+        material = pivot.encode([proposed, workspace, url]).encode()
         proposed["confirm"] = hmac.digest(token.encode(), material, "sha256").hex()
     return proposed
 
@@ -68,7 +70,7 @@ def preview(project, role, topic):
 
 def reserve(project, direction, notice_id):
     # No state rollover or automatic retry after a crash or lost response.
-    path = Path(project).resolve() / ".relay"
+    path = pivot.store_for(project)
     directory = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         fd = os.open(f"notice-{direction}-{notice_id}", os.O_CREAT | os.O_EXCL | os.O_WRONLY,
@@ -99,7 +101,7 @@ def send(project, role, topic, confirm):
         try:
             result = subprocess.run(argv, cwd=work, env=env, stdin=subprocess.DEVNULL,
                                     capture_output=True, timeout=30, check=True)
-            receipt = relay.decode(result.stdout)
+            receipt = pivot.decode(result.stdout)
             delivery = receipt["delivery"]
             message_id = receipt.get("messageId") or receipt.get("id")
             if (delivery["status"] != "queued_unconfirmed" or delivery["mode"] != "wait"
@@ -119,9 +121,9 @@ def send(project, role, topic, confirm):
 def receive(project, role, raw):
     """Check the text of a single DM against current project state without acting."""
     if len(raw) > 512:
-        raise ValueError("Expected only the body of a Seldon notice")
+        raise ValueError("Expected only the body of a PIVOT notice")
     try:
-        body = relay.decode(raw)
+        body = pivot.decode(raw)
     except (ValueError, RecursionError):
         raise ValueError("Invalid notice") from None
     if type(body) is not dict or type(body.get("topic")) is not str:

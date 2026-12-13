@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from unittest.mock import patch, MagicMock
 
-import relay
+import pivot
 from examples.demo import demo, template
 from views import brief
 from integrations.github.sync import sync
@@ -23,21 +23,21 @@ class Controller(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.project, self.keys = self.root / "project", self.root / "keys"
-        self.store = self.project / ".relay"
+        self.store = self.project / ".pivot"
         self.record = self.store / "tracker.json"
-        relay.initialize(self.project, self.keys, template("project"))
+        pivot.initialize(self.project, self.keys, template("project"))
 
     def get(self):
-        return relay.run(self.project, "packet")
+        return pivot.run(self.project, "packet")
 
     def go(self, actor, verb, data=None, **kw):
         p = self.get()
         params = dict(key=self.keys / (actor + ".key"), at=p["revision"], epoch=p["epoch"])
-        return relay.run(self.project, verb, data, **(params | kw))
+        return pivot.run(self.project, verb, data, **(params | kw))
 
     def denied(self, *args, **kw):
         before = self.record.read_bytes()
-        with self.assertRaises(relay.Refused):
+        with self.assertRaises(pivot.Refused):
             self.go(*args, **kw)
         self.assertEqual(before, self.record.read_bytes())
 
@@ -62,16 +62,16 @@ class Controller(unittest.TestCase):
         self.assertEqual(result["spent"], 2)
         self.assertEqual(result["revision"], 26)
         self.assertEqual(result["artifact"]["author"], "second-builder")
-        dashboard = (self.root / "scenario/project/.relay/MISSION_CONTROL.md").read_text()
+        dashboard = (self.root / "scenario/project/.pivot/MISSION_CONTROL.md").read_text()
         self.assertIn("1 | stopped | retired", dashboard)
-        self.assertTrue((relay.BASE / "docs/mission-control.md").read_text().endswith(dashboard))
+        self.assertTrue((pivot.BASE / "docs/mission-control.md").read_text().endswith(dashboard))
         approved = result["acceptance"]
-        self.assertTrue(relay.run(self.root / "scenario/project", "gate", approved)["accepted"])
+        self.assertTrue(pivot.run(self.root / "scenario/project", "gate", approved)["accepted"])
 
     def test_no_prior_conversation_or_views(self):
         self.dispatched()
         self.go("builder", "checkpoint", template("checkpoint"))
-        recovery = self.root / "restored/.relay"
+        recovery = self.root / "restored/.pivot"
         recovery.mkdir(parents=True)
         shutil.copyfile(self.record, recovery / "tracker.json")
         self.project = recovery.parent
@@ -83,7 +83,7 @@ class Controller(unittest.TestCase):
     def test_concurrent_leads_in_independent_processes(self):
         self.go("planner", "propose", template("work-order"))
         self.go("sponsor", "decide", template("decision"))
-        cmd = [sys.executable, str(relay.BASE / "relay.py"), str(self.project),
+        cmd = [sys.executable, str(pivot.BASE / "pivot.py"), str(self.project),
                "claim", "--at", "2", "--key", str(self.keys / "lead.key")]
         with concurrent.futures.ThreadPoolExecutor(6) as pool:
             results = list(pool.map(lambda i: subprocess.run(cmd, capture_output=True), range(6)))
@@ -94,7 +94,7 @@ class Controller(unittest.TestCase):
 
     def test_expiry_and_fencing(self):
         first = self.start()
-        with patch("relay.time.time", return_value=first["lease"]["until"]):
+        with patch("pivot.time.time", return_value=first["lease"]["until"]):
             self.denied("lead", "dispatch", template("dispatch"))
             self.go("lead", "claim")
             self.denied("lead", "dispatch", template("dispatch"))
@@ -141,8 +141,8 @@ class Controller(unittest.TestCase):
         self.denied("sponsor", "decide", template("decision", choice="stop"))
         self.denied("sponsor", "decide", template("decision", reference="d3"))
         self.denied("sponsor", "decide", template("decision", choice="accept", reference="d4"))
-        with self.assertRaises(relay.Refused):
-            relay.decode('{"choice":"authorize","choice":"stop"}')
+        with self.assertRaises(pivot.Refused):
+            pivot.decode('{"choice":"authorize","choice":"stop"}')
 
     def test_failed_verification_requires_architect_and_owner(self):
         self.dispatched()
@@ -211,20 +211,20 @@ class Controller(unittest.TestCase):
         self.assertFalse((self.root / "secret").exists())
 
     def test_unsafe_initialization(self):
-        with self.assertRaises(relay.Refused):
-            relay.initialize(self.project, self.project / "danger", template("project"))
-        with self.assertRaises(relay.Refused):
-            relay.initialize(self.project, self.root / "other", template("project"))
-        with self.assertRaises(relay.Refused):
-            relay.validate(template("project", paths=["../../outside"]))
-        with self.assertRaises(relay.Refused):
-            relay.validate(template("project", github_issue="test/..#1"))
+        with self.assertRaises(pivot.Refused):
+            pivot.initialize(self.project, self.project / "danger", template("project"))
+        with self.assertRaises(pivot.Refused):
+            pivot.initialize(self.project, self.root / "other", template("project"))
+        with self.assertRaises(pivot.Refused):
+            pivot.validate(template("project", paths=["../../outside"]))
+        with self.assertRaises(pivot.Refused):
+            pivot.validate(template("project", github_issue="test/..#1"))
 
     def test_symlinked_tracker_refused(self):
         outside = self.root / "outside"
         self.record.rename(outside)
         self.record.symlink_to(outside)
-        with self.assertRaises(relay.Refused):
+        with self.assertRaises(pivot.Refused):
             self.get()
 
     def test_charter_change_has_separate_vote(self):

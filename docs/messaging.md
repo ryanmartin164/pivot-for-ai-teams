@@ -8,7 +8,7 @@ A notice contains four fields. The protocol version, recipient role, topic and
 opaque ID are its entire body. Relay also sees the sender, assigned agent name,
 time and routing information. Choose neutral aliases. Never attach a packet,
 draft, credential or private discussion. A message cannot approve, dispatch,
-run a command, alter the tracker or authenticate its author to Seldon.
+run a command, alter the tracker or authenticate its author to PIVOT.
 
 ## Try it offline
 
@@ -39,7 +39,7 @@ settings before connecting real agents.
   workspace. Set RELAY_BASE_URL explicitly to the intended HTTPS origin without
   a path or embedded credentials. Keep secrets out of commands and files.
 - Use Agent Relay's own tools to verify the workspace, sender and exact recipient.
-  The recipient must be registered under the assigned Seldon actor ID, such as
+  The recipient must be registered under the assigned PIVOT actor ID, such as
   `planner` for `architect`. Name equality alone cannot prove identity.
 - The recipient needs access to its Relay inbox. This does not connect an
   ordinary ChatGPT project conversation. The existing offline inbox still works.

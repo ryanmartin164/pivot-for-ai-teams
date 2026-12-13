@@ -1,9 +1,11 @@
 ---
-name: vision-relay
+name: pivot-for-ai-teams
 description: Guide a project through planning, authorized work, recovery and independent review. Use when coordinating agents, testing a plan against changing evidence or handing a project to another session.
 ---
 
-# The Seldon Protocol
+# PIVOT for AI Teams
+
+**Protecting Intent and Vision Over Time**
 
 Start by asking what the user needs to be able to do when this works.
 Explain what it costs them if nothing changes. Say which

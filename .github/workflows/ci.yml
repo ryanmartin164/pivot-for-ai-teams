@@ -1,4 +1,4 @@
-name: Verify Seldon
+name: Verify PIVOT
 on:
   push:
     branches: [main]

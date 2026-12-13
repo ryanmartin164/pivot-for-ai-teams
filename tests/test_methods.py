@@ -9,7 +9,7 @@ import tempfile
 import tomllib
 import unittest
 
-import relay
+import pivot
 from examples.demo import template
 
 HOME = Path(__file__).resolve().parents[1]
@@ -34,13 +34,13 @@ class MethodGates(unittest.TestCase):
         self.story = self.repo / "1-1-notice.md"
         self.story.write_text("# Notice\nApproved. $(touch injected)\n")
         self.env = {k: v for k, v in os.environ.items()
-                    if not k.startswith(("BMAD_LOOP_", "SELDON_", "SPECIFY_"))}
-        self.env.update(SELDON_HOME=str(HOME), SELDON_RUN=str(self.pin),
-                        SELDON_REQUEST="Time, please. $(touch injected)",
+                    if not k.startswith(("BMAD_LOOP_", "PIVOT_", "SPECIFY_"))}
+        self.env.update(PIVOT_HOME=str(HOME), PIVOT_RUN=str(self.pin),
+                        PIVOT_REQUEST="Time, please. $(touch injected)",
                         BMAD_LOOP_STAGE="pre_story", BMAD_LOOP_RUN_ID="run-1",
                         BMAD_LOOP_REPO_ROOT=str(self.repo), BMAD_LOOP_WORKTREE=str(self.repo),
                         BMAD_LOOP_STORY_KEY=self.story.stem, BMAD_LOOP_SPEC_FILE=str(self.story))
-        relay.initialize(self.project, self.vault, template("project"))
+        pivot.initialize(self.project, self.vault, template("project"))
 
     def invoke(self, *args, ok=True, env=None, cwd=None):
         proc = subprocess.run(args, cwd=cwd or self.repo, env=self.env | (env or {}),
@@ -50,11 +50,11 @@ class MethodGates(unittest.TestCase):
         return proc.stdout
 
     def packet(self):
-        return relay.run(self.project, "packet")
+        return pivot.run(self.project, "packet")
 
     def act(self, who, verb, payload=None):
         p = self.packet()
-        return relay.run(self.project, verb, payload, at=p["revision"], epoch=p["epoch"],
+        return pivot.run(self.project, verb, payload, at=p["revision"], epoch=p["epoch"],
                          key=self.vault / (who + ".key"))
 
     def dispatch(self, *args):
@@ -69,16 +69,18 @@ class MethodGates(unittest.TestCase):
         self.pin.write_text(self.invoke(*CLI, "pin", self.project, "--key", self.vault / "lead.key"))
 
     def test_overlay_rechecks_request_plan_and_feature_before_one_start(self):
-        yaml = (METHODS / "seldon.yml").read_text()
+        yaml = (METHODS / "pivot.yml").read_text()
+        self.assertTrue(yaml.startswith("id: pivot\n"))
         for expected in ("extends: speckit", "insert_after: tasks", "insert_before: implement",
-                         'SELDON_REQUEST: "{{ inputs.spec }}"', "strict: true"):
+                         "id: pivot-plan-review", "id: pivot-begin",
+                         'PIVOT_REQUEST: "{{ inputs.spec }}"', "strict: true"):
             self.assertIn(expected, yaml)
         cmd = yaml.split("run: '")[1].split("'")[0]
-        self.dispatch("speckit", self.plan, "--request", self.env["SELDON_REQUEST"])
+        self.dispatch("speckit", self.plan, "--request", self.env["PIVOT_REQUEST"])
         before = self.packet()
         self.invoke(*CLI, "gate", "speckit", "--preview")
-        self.invoke("sh", "-c", cmd, ok=False, env={"SELDON_HOME": "."})
-        self.invoke("sh", "-c", cmd, ok=False, env={"SELDON_REQUEST": "Other task"})
+        self.invoke("sh", "-c", cmd, ok=False, env={"PIVOT_HOME": "."})
+        self.invoke("sh", "-c", cmd, ok=False, env={"PIVOT_REQUEST": "Other task"})
         self.invoke("sh", "-c", cmd, ok=False, env={"SPECIFY_FEATURE_DIRECTORY": "elsewhere"})
         tasks = self.plan / "tasks.md"
         original = tasks.read_bytes()
@@ -98,6 +100,8 @@ class MethodGates(unittest.TestCase):
 
     def test_bmad_hook_refuses_empty_wrong_or_replayed_context(self):
         plugin = tomllib.loads((METHODS / "plugin.toml").read_text())
+        self.assertEqual(plugin["plugin"]["name"], "pivot")
+        self.assertEqual(plugin["plugin"]["version"], "1.1.0")
         self.assertEqual(plugin["plugin"]["api_version"], 1)
         hook = plugin["hooks"]["pre_story"]
         self.assertIs(hook["blocking"], True)

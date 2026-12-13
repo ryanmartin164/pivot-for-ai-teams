@@ -21,7 +21,7 @@ def preview(state):
         outcome = "failure"
     description = {"pending": "Awaiting current acceptance", "failure": "Order stopped",
                    "success": "Verified and accepted by the owner"}[outcome]
-    body = dict(context="seldon/acceptance", description=description, state=outcome)
+    body = dict(context="pivot/acceptance", description=description, state=outcome)
     receipt = dict(repo=repo, commit=order["commit"], body=body, revision=state["revision"])
     pin = sha256(json.dumps(receipt, sort_keys=True).encode()).hexdigest()
     return dict(receipt, sha256=pin)
@@ -35,7 +35,7 @@ def publish(state, expected):
     if not token:
         raise ValueError("missing status credential")
     path = f"/repos/{receipt['repo']}/statuses/{receipt['commit']}"
-    headers = {"Authorization": "Bearer " + token, "User-Agent": "vision-relay",
+    headers = {"Authorization": "Bearer " + token, "User-Agent": "pivot-for-ai-teams",
                "Accept": "application/vnd.github+json", "Content-Type": "application/json"}
     connection = HTTPSConnection("api.github.com", timeout=15)
     try:

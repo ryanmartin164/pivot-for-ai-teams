@@ -1,12 +1,12 @@
-# The Seldon Protocol
+# PIVOT for AI Teams
 
-**Keep asking whether we are building the right thing.**
+**Protecting Intent and Vision Over Time**
 
-## Vision
+## The vision endures. The plan evolves.
 
 Every project built with AI should have an architect who stays through the build,
 remembers what the people using it need, and challenges the plan when the evidence
-changes. The people responsible for the project decide when to change course.
+changes. The human owner decides when to change course.
 
 ## Why this exists
 
@@ -40,8 +40,9 @@ An independent reviewer challenges the work. The architect revisits the goal
 and recommends a direction. The owner decides. A change in direction deserves
 a record that the next person or agent can understand without the original chat.
 
-## Why the name
+## When to pivot
 
-The name takes inspiration from Hari Seldon's long view in Isaac Asimov's
-*Foundation*. A project should survive a change in the people carrying it
-forward. Here, the plan itself stays open to challenge.
+For the workshop, the goal stays the same. Everyone should arrive together.
+The architect can recommend adding a time zone and testing the new announcement
+with a remote visitor. If the evidence challenges the goal itself, the owner
+can reconsider it before authorizing more work.

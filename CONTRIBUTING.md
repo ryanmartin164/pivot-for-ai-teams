@@ -13,6 +13,6 @@ with the maintainer before sharing details.
 Include a failing example and a successful recovery. Run the tests and both
 demos in [the release guide](docs/release.md). Review changes to publication
 fields and license terms. Update release-files.txt in sorted order for newly
-approved files. A removed historical file requires a reviewed path and blob
-ID in the release tool. No live account or model call should be required for
+approved files. Review any additional historical file exceptions against
+the exact commit or blob IDs. No live account or model call should be required for
 the standard test suite.

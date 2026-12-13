@@ -1,24 +1,23 @@
-# The Seldon Protocol
+# PIVOT for AI Teams
 
-**Your AI agents finished every task. Did they solve the problem?**
+**Protecting Intent and Vision Over Time**
 
-Our vision is for every AI project to have an architect who stays through
-the build, remembers who the work is for, and challenges the plan when
-the evidence changes. You decide when to change course.
+Your AI agents finished every task. Did they solve the problem?
 
-[Read the vision and why this exists](VISION.md)
+PIVOT keeps a project architect involved throughout the build. When new
+evidence challenges the plan, anyone on the team can pause the work. The
+architect weighs the evidence against the goal and recommends whether to
+continue, change course or stop. **You decide.**
 
-**The Seldon Protocol** is a model-agnostic governance layer for AI development.
-Keep your existing planning method and coding tools. One local controller
-records the user outcome, the work you authorized and the evidence for each
-decision. When a key assumption changes, any participant can pause the work.
-The architect recommends whether to continue, pivot or stop. You decide.
+[The vision endures. The plan evolves.](VISION.md)
 
-An architect in ChatGPT, a coding agent in a terminal and a reviewer from
-another provider can share a project without sharing a conversation. If a
-session ends, a replacement can recover the exact ticket, draft and next step.
+PIVOT works across models and development methods. One local controller
+records the goal, the work you authorized and the evidence behind each
+decision. An architect in ChatGPT, a coding agent in a terminal and an
+independent reviewer can share a project without sharing a conversation.
+If a session ends, a replacement can recover the ticket, draft and next step.
 
-| If you already use | What Seldon adds |
+| If you already use | What PIVOT adds |
 |---|---|
 | A plain task list | [One approved work order at a time](docs/protocol.md), with a cap and a reason to reconsider |
 | Spec Kit or BMad | [A check before implementation](docs/methods.md) that the plan still matches what the owner approved |
@@ -28,6 +27,7 @@ session ends, a replacement can recover the exact ticket, draft and next step.
 
 ## Try it in one minute
 
+Download the versioned ZIP from **Releases** on GitHub and unpack it.
 Use macOS or Linux with Python 3.12 or newer. Run from the unpacked folder.
 No dependency install, account, API key or network connection is needed.
 
@@ -69,22 +69,22 @@ vault outside project folders, repositories and cloud sync. Never share it.
 practice=$(mktemp -d)
 project="$practice/work"
 vault="$practice/vault"
-python3 relay.py "$project" init @templates/project.json --keys "$vault"
-python3 relay.py "$project" propose @templates/work-order.json --key "$vault/planner.key" --at 0
-python3 relay.py "$project" packet
+python3 pivot.py "$project" init @templates/project.json --keys "$vault"
+python3 pivot.py "$project" propose @templates/work-order.json --key "$vault/planner.key" --at 0
+python3 pivot.py "$project" packet
 ~~~
 
 Read the work order. Only the human owner should issue the next command.
 It approves this practice draft, with its particular checks and spending cap.
 
 ~~~sh
-python3 relay.py "$project" decide @templates/decision.json --key "$vault/sponsor.key" --at 1
-python3 relay.py "$project" claim --key "$vault/lead.key" --at 2
-python3 relay.py "$project" dispatch @templates/dispatch.json --key "$vault/lead.key" --at 3 --epoch 1
-python3 relay.py "$project" submit @templates/submission.json --key "$vault/builder.key" --at 4
-python3 relay.py "$project" verify --key "$vault/lead.key" --at 5 --epoch 1
-python3 relay.py "$project" review @templates/review.json --key "$vault/critic.key" --at 6
-python3 relay.py "$project" assess @templates/assessment.json --key "$vault/planner.key" --at 7
+python3 pivot.py "$project" decide @templates/decision.json --key "$vault/sponsor.key" --at 1
+python3 pivot.py "$project" claim --key "$vault/lead.key" --at 2
+python3 pivot.py "$project" dispatch @templates/dispatch.json --key "$vault/lead.key" --at 3 --epoch 1
+python3 pivot.py "$project" submit @templates/submission.json --key "$vault/builder.key" --at 4
+python3 pivot.py "$project" verify --key "$vault/lead.key" --at 5 --epoch 1
+python3 pivot.py "$project" review @templates/review.json --key "$vault/critic.key" --at 6
+python3 pivot.py "$project" assess @templates/assessment.json --key "$vault/planner.key" --at 7
 ~~~
 
 The last step recommends a pivot. Stop and ask the owner. For a real handoff
@@ -96,7 +96,7 @@ and the vault untouched. Back up both separately before retiring the controller.
 ## Put ChatGPT in the architect's chair
 
 Use the [project instructions](integrations/chatgpt/PROJECT.md) and a
-privacy-checked copy of the current .relay/INBOX.md. Start with this question.
+privacy-checked copy of the current `.pivot/INBOX.md`. Start with these questions.
 
 > If everything on this work order passes, how could the user still lose?
 > What is the smallest change we should test before we spend more?
@@ -105,7 +105,7 @@ Discuss it first. Save the final JSON reply as answer.json locally, then have
 the trusted operator import it under the architect's role.
 
 ~~~sh
-python3 relay.py "$project" reply @answer.json --key "$vault/planner.key"
+python3 pivot.py "$project" reply @answer.json --key "$vault/planner.key"
 ~~~
 
 The operator checks the author and contents before import. The controller
@@ -118,9 +118,10 @@ A read-only architect needs neither a shell nor a credential.
 - [Actions, role transfers and evidence](docs/protocol.md)
 - [Host packages and GitHub Mission Control](docs/integrations.md)
 - [Release checks, dependencies and limits](docs/release.md)
+- [Report a security concern privately](SECURITY.md)
 - [MIT license](LICENSE)
 
-Version 1.0 uses one trusted controller on macOS or Linux. A submission can
+Version 1.1.0 uses one trusted controller on macOS or Linux. A submission can
 be a small text artifact or a manifest for a larger, pinned Git commit. The
 controller never runs submitted code, starts paid agents or publishes by
 default. Isolate workers and keep the controller and credentials separate.

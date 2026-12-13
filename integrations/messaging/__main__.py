@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 from integrations.messaging import bridge
-import relay
+import pivot
 
 
 def main():
@@ -13,7 +13,7 @@ def main():
     actions = cli.add_subparsers(dest="action", required=True)
     for name in ("preview", "send", "receive"):
         sub = actions.add_parser(name)
-        sub.add_argument("--to", required=True, choices=sorted(relay.ROLES))
+        sub.add_argument("--to", required=True, choices=sorted(pivot.ROLES))
         if name != "receive":
             sub.add_argument("--topic", required=True, choices=sorted(bridge.TOPICS))
         if name == "send":
@@ -25,7 +25,7 @@ def main():
         out = bridge.send(args.project, args.to, args.topic, args.confirm)
     else:
         out = bridge.receive(args.project, args.to, sys.stdin.buffer.read(513))
-    print(relay.encode(out), end="")
+    print(pivot.encode(out), end="")
 
 
 if __name__ == "__main__":

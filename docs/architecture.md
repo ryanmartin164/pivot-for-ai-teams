@@ -34,7 +34,7 @@ that the plan has become wrong. A heartbeat only proves a recorded event.
 
 ## Where to put the controller
 
-Keep existing development tools on the worker side. Seldon connects the
+Keep existing development tools on the worker side. PIVOT connects the
 decisions they need before they start with the evidence they return afterward.
 
 ~~~text
@@ -67,7 +67,7 @@ level cannot drop mid-order. See [configuration and triggers](protocol.md).
 
 ## One authoritative record
 
-Project files live under .relay/. Start with AGENTS.md and STATE.md. Read LATEST.md
+Project files live under .pivot/. Start with AGENTS.md and STATE.md. Read LATEST.md
 for the working checkpoint and INBOX.md for the current assignment or review.
 The packet command derives fresh context from tracker.json. It includes two
 recent outcomes and findings, active risks and the current artifact. Older

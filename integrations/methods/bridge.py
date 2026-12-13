@@ -9,8 +9,8 @@ import sys
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-import relay
-from relay import require
+import pivot
+from pivot import require
 
 
 def local_file(path):
@@ -55,14 +55,14 @@ def inspect_plan(method, source, unit=None, request=None):
         hashes[name] = hashlib.sha256(raw).hexdigest()
         headings[name] = [line[:160] for line in raw.decode().splitlines()
                           if line.startswith(("# ", "## "))][:8]
-    inputs = dict(files=hashes, request=relay.digest(request) if request else None)
-    binding = dict(method=method, unit=unit, sha256=relay.digest(relay.encode(inputs)))
-    relay.policy.validate_binding(binding)
+    inputs = dict(files=hashes, request=pivot.digest(request) if request else None)
+    binding = dict(method=method, unit=unit, sha256=pivot.digest(pivot.encode(inputs)))
+    pivot.policy.validate_binding(binding)
     return dict(binding=binding, inputs=inputs, untrusted_headings=headings)
 
 
 def active(project):
-    p = relay.run(project, "packet")
+    p = pivot.run(project, "packet")
     require(p["phase"] == "working" and p["lease_live"] and not p["resume_required"]
             and p["authorization"]["choice"] == "authorize" and p["order"].get("binding")
             and p["order"].get("checks") and p["ticket"], "no live authorized method ticket")
@@ -89,8 +89,8 @@ def host_plan(method, repo, story, unit):
         require(Path.cwd() == repo, "wrong checkout")
         path = env.get("SPECIFY_FEATURE_DIRECTORY")
         if not path:
-            path = relay.decode(local_file(".specify/feature.json")[1])["feature_directory"]
-        return inspect_plan(method, Path(path), request=env["SELDON_REQUEST"])
+            path = pivot.decode(local_file(".specify/feature.json")[1])["feature_directory"]
+        return inspect_plan(method, Path(path), request=env["PIVOT_REQUEST"])
 
     require(env["BMAD_LOOP_STAGE"] == "pre_story" and env["BMAD_LOOP_RUN_ID"].strip()
             and env["BMAD_LOOP_REPO_ROOT"].strip() and env["BMAD_LOOP_WORKTREE"].strip()
@@ -105,10 +105,10 @@ def host_plan(method, repo, story, unit):
 
 
 def gate(method, preview, story, unit):
-    path = Path(os.environ["SELDON_RUN"])
+    path = Path(os.environ["PIVOT_RUN"])
     require(path.is_absolute() and not path.resolve(strict=True).is_relative_to(Path.cwd()),
             "use an external, absolute run file")
-    record = relay.decode(path.read_text(encoding="utf-8"))
+    record = pivot.decode(path.read_text(encoding="utf-8"))
     repo, project, key = (Path(record[name]) for name in ("repo", "project", "key"))
     require(repo.is_absolute() and project.is_absolute() and key.is_absolute()
             and not any(x.resolve(strict=True).is_relative_to(base)
@@ -122,7 +122,7 @@ def gate(method, preview, story, unit):
     if preview:
         print("Plan and ticket match. No credential checked or start claimed.")
         return
-    result = relay.run(project, "begin", dict(ticket=record["ticket"], binding=binding),
+    result = pivot.run(project, "begin", dict(ticket=record["ticket"], binding=binding),
                        key=key, at=p["revision"], epoch=p["epoch"])
     require(result["execution"]["ticket"] == record["ticket"], "uncertain start")
     print("Method start recorded.")
@@ -153,9 +153,9 @@ def main():
     else:
         result = inspect_plan(args.method, args.source, args.unit, args.request)
         if args.order:
-            order = relay.decode(args.order.read_text(encoding="utf-8"))
-            relay.form(order, relay.PLAN, relay.policy.PLAN_OPTIONS - {"binding"})
-            relay.evidence.validate_checks(order.setdefault("checks", ["ci"]))
+            order = pivot.decode(args.order.read_text(encoding="utf-8"))
+            pivot.form(order, pivot.PLAN, pivot.policy.PLAN_OPTIONS - {"binding"})
+            pivot.evidence.validate_checks(order.setdefault("checks", ["ci"]))
             result = dict(order, binding=result["binding"])
     print(json.dumps(result, ensure_ascii=True, indent=2, allow_nan=False))
 
@@ -163,7 +163,7 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except relay.Refused as exc:
+    except pivot.Refused as exc:
         sys.exit(f"Stopped: {exc}")
     except (ValueError, KeyError, OSError, TypeError, RecursionError):
         sys.exit("Stopped: missing or invalid method inputs. Inspect the run file and packet.")

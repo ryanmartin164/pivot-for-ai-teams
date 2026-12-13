@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import relay
+import pivot
 from examples.demo import template
 
 
@@ -14,25 +14,25 @@ class AdaptiveGovernance(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.project = Path(tmp.name) / "project"
         self.vault = Path(tmp.name) / "keys"
-        self.store = self.project / ".relay"
+        self.store = self.project / ".pivot"
         self.tracker = self.store / "tracker.json"
         config = template("project", paths=["notice.txt", "schedule.md", "code.py", "data.json"],
                           lightweight_paths=["notice.txt"], strategic_units=5)
-        relay.initialize(self.project, self.vault, config)
+        pivot.initialize(self.project, self.vault, config)
 
     def read(self):
-        return relay.run(self.project, "packet")
+        return pivot.run(self.project, "packet")
 
     def act(self, actor, action, data=None, **overrides):
         p = self.read()
         args = dict(at=p["revision"], epoch=p["epoch"], key=self.vault / (actor + ".key"))
         if action == "reply":
             args.pop("at")
-        return relay.run(self.project, action, data, **(args | overrides))
+        return pivot.run(self.project, action, data, **(args | overrides))
 
     def deny(self, *args, **kwargs):
         before = self.tracker.read_bytes()
-        with self.assertRaises(relay.Refused):
+        with self.assertRaises(pivot.Refused):
             self.act(*args, **kwargs)
         self.assertEqual(before, self.tracker.read_bytes())
 
@@ -67,12 +67,12 @@ class AdaptiveGovernance(unittest.TestCase):
     def receipt(self, run, **result):
         p = self.read()
         row = result or dict(status="pass", count=1, exit_code=0, command="example",
-                             evidence_sha256=relay.digest("one test passed"))
+                             evidence_sha256=pivot.digest("one test passed"))
         return dict(ticket=p["artifact"]["ticket"], sha256=p["artifact"]["sha256"],
                     snapshot=p["snapshot"], run=run, results={"smoke": row})
 
     def test_mode_floor_uses_owner_policy_and_frozen_work(self):
-        state = relay.decode(self.tracker.read_text())
+        state = pivot.decode(self.tracker.read_text())
         for fields, expected in [
             ({}, "lightweight"), ({"path": "schedule.md"}, "standard"),
             ({"checks": ["smoke"]}, "standard"), ({"limit": 2}, "standard"),
@@ -81,14 +81,14 @@ class AdaptiveGovernance(unittest.TestCase):
         ]:
             order = template("work-order", mode="lightweight", limit=1) | fields
             with self.subTest(fields=fields):
-                self.assertEqual(relay.validate_plan(state, order)[0], expected)
+                self.assertEqual(pivot.validate_plan(state, order)[0], expected)
         for invalid in [dict(mode="bypass"), dict(risks=["unknown"]), dict(checks=[]),
                         dict(path="code.py"), dict(commit="a" * 40), dict(binding={})]:
             self.deny("planner", "propose", template("work-order", **invalid))
         for policy in [dict(strategic_units=True), dict(strategic_units=0),
                        dict(lightweight_paths=["data.json"], paths=["data.json"])]:
-            with self.assertRaises(relay.Refused):
-                relay.validate(template("project", **policy))
+            with self.assertRaises(pivot.Refused):
+                pivot.validate(template("project", **policy))
 
     def test_small_edit_still_needs_verified_work_and_owner(self):
         p = self.verified(mode="lightweight", limit=1)
@@ -177,7 +177,7 @@ class AdaptiveGovernance(unittest.TestCase):
         self.resume()
         self.act("lead", "verify")
         failed = self.receipt("failed", status="fail", count=1, exit_code=1, command="example",
-                              evidence_sha256=relay.digest("assertion failed"))
+                              evidence_sha256=pivot.digest("assertion failed"))
         p = self.act("critic", "attest", failed)
         self.assertEqual((p["failures"], p["mode"], p["paused_at"]), (2, "strategic", "ready"))
         self.resume(strategic=True)
@@ -209,12 +209,12 @@ class AdaptiveGovernance(unittest.TestCase):
 
     def test_late_submission_stays_quarantined_through_strategic_pause(self):
         running = self.start()
-        with patch("relay.time.time", return_value=running["lease"]["until"]):
+        with patch("pivot.time.time", return_value=running["lease"]["until"]):
             self.deny("lead", "beat", template("activity"))
             late = self.act("builder", "submit", template("submission"))
             self.assertTrue(late["resume_required"])
             self.assertIsNone(late["artifact"])
-            self.assertEqual(late["quarantined_sha256"], relay.digest(template("submission")["text"]))
+            self.assertEqual(late["quarantined_sha256"], pivot.digest(template("submission")["text"]))
             self.deny("builder", "submit", template("submission", text="Replacement"))
             self.deny("sponsor", "reconcile", dict(ticket="attempt-1", reason="Lost worker"))
             self.act("scout", "signal", template("risk"))
@@ -233,7 +233,7 @@ class AdaptiveGovernance(unittest.TestCase):
             self.assertEqual(self.act("relief", "verify")["spent"], 1)
 
     def test_bound_work_cannot_restart_after_lease_transfer(self):
-        binding = dict(method="speckit", unit="notice", sha256=relay.digest("approved work"))
+        binding = dict(method="speckit", unit="notice", sha256=pivot.digest("approved work"))
         self.start(binding=binding, checks=["smoke"])
         request = dict(ticket="attempt-1", binding=binding)
         self.deny("builder", "submit", template("submission"))
@@ -248,14 +248,14 @@ class AdaptiveGovernance(unittest.TestCase):
 
     def legacy_order(self, path):
         self.start()
-        state = relay.decode(self.tracker.read_text())
+        state = pivot.decode(self.tracker.read_text())
         state["version"] = 1
         for key in ("material_revision", "mode", "mode_reasons", "failures", "execution",
                     "attestation", "reproduction", "quarantine", "interruption"):
             del state[key]
         del state["config"]["strategic_units"], state["config"]["lightweight_paths"]
         state["order"]["path"] = state["events"][0]["data"]["path"] = path
-        self.tracker.write_text(relay.encode(state))
+        self.tracker.write_text(pivot.encode(state))
 
     def test_upgrade_requires_explicit_recovery_of_active_order(self):
         self.legacy_order("notice.txt")

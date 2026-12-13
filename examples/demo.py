@@ -7,7 +7,7 @@ import tempfile
 
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE))
-from relay import initialize, run, Refused
+from pivot import initialize, run, Refused
 
 
 def template(name, **overrides):
@@ -80,7 +80,7 @@ def demo(root):
     final = run(project, "packet")
     assert [r["outcome"] for r in final["recent_results"]] == ["stopped", "accepted"]
     print("    Accepted draft:", final["artifact"]["text"])
-    print((project / ".relay/MISSION_CONTROL.md").read_text())
+    print((project / ".pivot/MISSION_CONTROL.md").read_text())
     return final
 
 

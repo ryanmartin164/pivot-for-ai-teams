@@ -19,7 +19,7 @@ def sync(state, expected):
     token = os.environ.get("GITHUB_TOKEN")
     if not token:
         raise ValueError("missing issue credential")
-    headers = {"Authorization": "Bearer " + token, "User-Agent": "vision-relay",
+    headers = {"Authorization": "Bearer " + token, "User-Agent": "pivot-for-ai-teams",
                "Accept": "application/vnd.github+json", "Content-Type": "application/json"}
     connection = HTTPSConnection("api.github.com", timeout=15)
 

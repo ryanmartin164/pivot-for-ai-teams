@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-cli = [sys.executable, str(Path(__file__).resolve().parents[1] / "relay.py"), sys.argv[1]]
+cli = [sys.executable, str(Path(__file__).resolve().parents[1] / "pivot.py"), sys.argv[1]]
 packet = json.loads(subprocess.check_output([*cli, "packet"]))
 assert packet["phase"] == "working"
 checkpoint = packet["checkpoint"]

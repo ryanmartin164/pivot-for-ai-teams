@@ -1,4 +1,6 @@
-# The Seldon Protocol 1.0.0
+# PIVOT for AI Teams 1.1.0
+
+**Protecting Intent and Vision Over Time**
 
 An architect stays responsible for the user outcome through planning,
 implementation, review and recovery. Any participant can raise a concern.
@@ -16,7 +18,7 @@ The owner decides whether to accept the evidence, change course or stop.
 
 ## Build and audit
 
-Start with a clean Git checkout. The resulting ZIP runs without Git.
+Start with a clean Git checkout with full history. The resulting ZIP runs without Git.
 The build never pushes, tags or contacts GitHub.
 
 ~~~sh
@@ -24,7 +26,7 @@ python3 -B -m unittest discover -s tests -v
 python3 -B examples/demo.py
 python3 -B examples/strategic.py
 python3 -B tools/release.py
-(cd dist && shasum -a 256 -c the-seldon-protocol-1.0.0.zip.sha256)
+(cd dist && shasum -a 256 -c pivot-for-ai-teams-1.1.0.zip.sha256)
 ~~~
 
 On Linux, use sha256sum in place of shasum -a 256. Compare the digest against
@@ -34,8 +36,9 @@ stored beside an archive detects corruption but cannot establish authorship.
 The release tool checks the exact tracked file inventory, walks reachable
 commits, scans past and present contents, rejects unlisted files, symlinks,
 binary data, large files, unexpected URLs and common personal data or credential
-patterns, checks Python imports and compares every ZIP member with Git. The
-retired license proposal is allowed only at its reviewed historical blob ID.
+patterns, checks Python imports and compares every ZIP member with Git.
+Only the three individually reviewed commits preceding the rename may
+use their retired filenames. The audit still scans their full contents.
 Review contributor identities, history, changes, links, generated output and
 dependencies manually as well. Automated scans cannot identify every secret.
 Never ship project records, raw logs, private templates, vaults or an entire

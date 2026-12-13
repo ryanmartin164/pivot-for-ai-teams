@@ -1,6 +1,6 @@
 > Synthetic example from the workshop demo. The first draft passed its text checks. New research retired those checks and the owner stopped the order.
 
-# Mission Control
+# PIVOT · Mission Control
 
 Revision 26 · **closed**
 

@@ -19,7 +19,7 @@ def utc(ts):
     return datetime.fromtimestamp(ts, timezone.utc).isoformat()
 
 
-def packet(s, now):
+def packet(s, now, store_name=".pivot"):
     result = {k: s[k] for k in (
         "revision", "phase", "roles", "order", "authorization", "lease", "epoch",
         "resume_required", "ticket", "checkpoint", "artifact", "verification", "review",
@@ -41,7 +41,7 @@ def packet(s, now):
                   lease_live=bool(s["lease"] and now < s["lease"]["until"]),
                   last_event=s["events"][-1]["action"] if s["events"] else None,
                   next=s["events"][-1]["next"] if s["events"] else "Architect proposes first order.",
-                  history=".relay/tracker.json events by revision")
+                  history=f"{store_name}/tracker.json events by revision")
     for action in ("decide", "assess"):
         result["latest_" + action] = next((e for e in reversed(s["events"])
                                           if e["action"] == action), None)
@@ -63,7 +63,7 @@ def packet(s, now):
 
 def brief(s):
     """Publication projection uses controlled vocabulary and counters only."""
-    rows = ["# Mission Control", "", f"Revision {s['revision']} · **{s['phase']}**",
+    rows = ["# PIVOT · Mission Control", "", f"Revision {s['revision']} · **{s['phase']}**",
             "", "| Review level | Reserved units | Evidence | Acceptance gate |",
             "|---|---|---|---|",
             f"| {s['mode']} | {s['spent']} / {s['config']['budget']} | {strength(s)} | "
@@ -99,8 +99,8 @@ def checks(item):
     return "pass"
 
 
-def render(s, now):
-    info = packet(s, now)
+def render(s, now, store_name=".pivot"):
+    info = packet(s, now, store_name)
     event = s["events"][-1] if s["events"] else None
     title = f"# Revision {s['revision']} · {s['phase']}\n\n"
     state = title + s["charter"]["vision"] + "\n\n" + info["next"] + "\n"

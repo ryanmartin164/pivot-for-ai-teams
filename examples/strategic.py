@@ -9,7 +9,7 @@ import tempfile
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE))
 from examples.demo import template
-from relay import initialize, run
+from pivot import initialize, run
 
 
 SOURCE = """def local_hour(utc_hour, offset):

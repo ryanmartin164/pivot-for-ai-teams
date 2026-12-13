@@ -3,6 +3,7 @@
 CONTRIBUTING.md
 LICENSE
 README.md
+SECURITY.md
 VISION.md
 docs/architecture.md
 docs/evidence.md
@@ -28,12 +29,13 @@ integrations/hermes/README.md
 integrations/messaging/__main__.py
 integrations/messaging/bridge.py
 integrations/methods/bridge.py
+integrations/methods/pivot.yml
 integrations/methods/plugin.toml
-integrations/methods/seldon.yml
 integrations/openclaw/README.md
+pivot.py
 relay.py
 release-files.txt
-skills/vision-relay/SKILL.md
+skills/pivot-for-ai-teams/SKILL.md
 templates/AGENTS.md
 templates/activity.json
 templates/adaptive-project.json
@@ -58,9 +60,10 @@ tests/test_gate.py
 tests/test_governance.py
 tests/test_messaging.py
 tests/test_methods.py
-tests/test_relay.py
+tests/test_pivot.py
 tests/test_release.py
 tests/test_strategic_demo.py
+tests/test_upgrade.py
 tools/bundle.py
 tools/release.py
 views.py

@@ -9,8 +9,14 @@ from urllib.parse import urlsplit
 from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "the-seldon-protocol-1.0.0"
-RETIRED = {("LICENSE.proposed.md", "b7fb24f0b33e10ad498ea9b2957a4f2e2494e14e")}
+NAME = "pivot-for-ai-teams-1.1.0"
+# Only these exact pre-rename commits may use their retired filenames.
+# Keep inspecting every historical blob and message, including these commits.
+PRE_RENAME_COMMITS = {
+    "91d976958cef2bfacd112e330032448d7a2b850c",
+    "e2b57ccc66577456a87eb6c923d2862d092d0c8d",
+    "f159e8e1a4f75bed5a831480924dae078c15a7f4",
+}
 SOURCES = {"AgentWorkforce/relay", "github/spec-kit", "bmad-code-org/BMAD-METHOD",
            "bmad-code-org/bmad-loop", "haha-systems/ariadne", "actions/checkout",
            "actions/setup-python"}
@@ -25,7 +31,7 @@ PATTERNS = [
     r"(?i)(?:password|api_key|secret|token)\s*[:=]\s*['\"][^'\"]{12,}",
     r"(?i)(?:/Users/|/home/|file://|ssh://|git@)[a-z0-9._/-]+|localhost:\d+",
 ]
-LOCAL = {"relay", "views", "tools", "examples", "integrations", "governance", "evidence"}
+LOCAL = {"pivot", "relay", "views", "tools", "examples", "integrations", "governance", "evidence"}
 
 
 def check(ok, why):
@@ -60,6 +66,8 @@ def scan(name, data):
 
 def release():
     check(not git("status", "--porcelain"), "clean tracked and untracked worktree required")
+    check(git("rev-parse", "--is-shallow-repository").strip() == b"false",
+          "full Git history required for publication review")
     names = (ROOT / "release-files.txt").read_text().splitlines()
     check(names == sorted(set(names)), "inventory must be unique and sorted")
     check(all(re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*", n) and
@@ -73,7 +81,7 @@ def release():
             header, name = row.split("\t", 1)
             mode, kind, oid = header.split()
             check(mode == "100644" and kind == "blob" and
-                  (name in names or (name, oid) in RETIRED), "unapproved history: " + name)
+                  (name in names or rev in PRE_RENAME_COMMITS), "unapproved history: " + name)
             if (name, oid) not in blobs:
                 scan(name, git("cat-file", "blob", oid))
                 blobs.add((name, oid))

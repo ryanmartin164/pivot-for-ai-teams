@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 from urllib.parse import urlunsplit
 
-import relay
+import pivot
 from examples.demo import template
 from integrations.messaging import bridge
 
@@ -26,8 +26,8 @@ class Notices(unittest.TestCase):
         self.root = Path(tmp.name)
         self.project = self.root / "project"
         self.keys = self.root / "vault"
-        self.record = self.project / ".relay" / "tracker.json"
-        relay.initialize(self.project, self.keys, template("project"))
+        self.record = self.project / ".pivot" / "tracker.json"
+        pivot.initialize(self.project, self.keys, template("project"))
         self.options = [self.project, "architect", "attention"]
         self.body = bridge.preview(*self.options)["body"]
 
@@ -35,13 +35,14 @@ class Notices(unittest.TestCase):
         before = self.record.read_bytes()
         cli = [sys.executable, "-B", "-m", "integrations.messaging", str(self.project)]
         preview = json.loads(subprocess.check_output(
-            [*cli, "preview", "--topic", "attention", "--to", "architect"], cwd=relay.BASE))
+            [*cli, "preview", "--topic", "attention", "--to", "architect"], cwd=pivot.BASE))
         self.assertEqual(preview["recipient"], "planner")
+        self.assertEqual(preview["body"]["protocol"], "pivot.notice.v1")
         self.assertEqual(set(preview["body"]), {"protocol", "role", "topic", "id"})
         notice = json.dumps(preview["body"])
-        self.assertNotIn(relay.run(self.project, "packet")["snapshot"], notice)
+        self.assertNotIn(pivot.run(self.project, "packet")["snapshot"], notice)
         result = json.loads(subprocess.check_output(
-            [*cli, "receive", "--to", "architect"], cwd=relay.BASE, text=True, input=notice))
+            [*cli, "receive", "--to", "architect"], cwd=pivot.BASE, text=True, input=notice))
         self.assertEqual(result["status"], "advisory")
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             bridge.receive(self.project, "architect", notice)
@@ -64,8 +65,8 @@ class Notices(unittest.TestCase):
 
     def test_review_notice_survives_heartbeat_then_prompts_reconsideration(self):
         def record(actor, verb, data=None):
-            packet = relay.run(self.project, "packet")
-            relay.run(self.project, verb, data, at=packet["revision"], epoch=packet["epoch"],
+            packet = pivot.run(self.project, "packet")
+            pivot.run(self.project, verb, data, at=packet["revision"], epoch=packet["epoch"],
                       key=self.keys / (actor + ".key"))
 
         record("planner", "propose", template("work-order"))
@@ -82,7 +83,7 @@ class Notices(unittest.TestCase):
         second = bridge.preview(self.project, "architect", "reconsider")
         self.assertEqual(second["recipient"], "planner")
         bridge.receive(self.project, "architect", json.dumps(second["body"]))
-        self.assertEqual(relay.run(self.project, "packet")["phase"], "reflection")
+        self.assertEqual(pivot.run(self.project, "packet")["phase"], "reflection")
 
     @patch.dict(os.environ, ROUTE)
     @patch("shutil.which", return_value="/mock/bin/agent-relay")
@@ -94,10 +95,10 @@ class Notices(unittest.TestCase):
                 bridge.send(*self.options, confirm)
 
         other = self.root / "other"
-        relay.initialize(other, self.root / "second", template("project"))
+        pivot.initialize(other, self.root / "second", template("project"))
         with self.assertRaises(ValueError):
             bridge.receive(other, "architect", json.dumps(self.body))
-        relay.run(self.project, "propose", template("work-order"), key=self.keys / "planner.key", at=0)
+        pivot.run(self.project, "propose", template("work-order"), key=self.keys / "planner.key", at=0)
         with self.assertRaisesRegex(ValueError, "Stale"):
             bridge.receive(self.project, "architect", json.dumps(self.body))
         with self.assertRaisesRegex(ValueError, "changed"):

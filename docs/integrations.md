@@ -15,7 +15,7 @@ synthetic project in a fresh session before connecting real work.
 | Host | Installation or handoff |
 |---|---|
 | ChatGPT | Paste [PROJECT.md](../integrations/chatgpt/PROJECT.md) into a private [Project](https://help.openai.com/en/articles/10169521-projects-in-chatgpt). Provide a checked inbox and relevant template. The chatgpt folder also contains the skills-only plugin for supported distribution channels. |
-| Codex | Place the vision-relay folder from codex/skills in the repository's .agents/skills directory. Start a fresh session and explicitly select the skill. The codex package also has a root plugin.json. |
+| Codex | Place the pivot-for-ai-teams folder from codex/skills in the repository's .agents/skills directory. Start a fresh session and explicitly select the skill. The codex package also has a root plugin.json. |
 | Claude Code | Start Claude Code with the generated claude-code directory using --plugin-dir or place its skill under .claude/skills. Confirm the loaded skill list. |
 | OpenClaw | Copy the openclaw skill into the selected workspace's skills directory. [Notes](../integrations/openclaw/README.md) |
 | Hermes | Copy the hermes skill into the selected profile's skills directory. [Notes](../integrations/hermes/README.md) |
@@ -31,7 +31,7 @@ Packaging alone does not install, publish or certify anything.
 ## GitHub Mission Control
 
 The dashboard is generated after each change. For a repository view copy only
-the inspected .relay/MISSION_CONTROL.md to a permitted Markdown location.
+the inspected .pivot/MISSION_CONTROL.md to a permitted Markdown location.
 The optional GitHub adapter updates one existing, dedicated issue. No account,
 repository, issue, board, workflow, token or push is created by the controller.
 
@@ -48,7 +48,7 @@ repository, issue, board, workflow, token or push is created by the controller.
    The owner runs the following with the reviewed revision and digest.
 
 ~~~sh
-python3 relay.py "$project" publish "{\"sha256\":\"$reviewed_digest\"}" --key "$vault/sponsor.key" --at "$reviewed_revision"
+python3 pivot.py "$project" publish "{\"sha256\":\"$reviewed_digest\"}" --key "$vault/sponsor.key" --at "$reviewed_revision"
 ~~~
 
 The adapter uses the [GitHub Issues API](https://docs.github.com/en/rest/issues/issues).
@@ -70,9 +70,9 @@ shape with the example digest replaced.
 {"order":"notice-2","sha256":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}
 ~~~
 
-Run `python3 relay.py "$project" gate @target.json` directly before using
+Run `python3 pivot.py "$project" gate @target.json` directly before using
 the artifact. Stop on a nonzero exit. A fresh acceptance must match every
-field. Compare the expected target from the release process with Seldon.
+field. Compare the expected target from the release process with PIVOT.
 Copying the current packet's acceptance back into the gate would miss an
 unintended change to the release target. A successful read reserves no lock
 on later external actions.
@@ -87,7 +87,7 @@ pending during review, success on current acceptance and failure on a stopped
 order. A status does not by itself prevent merging.
 
 ~~~sh
-python3 relay.py "$project" status-preview
+python3 pivot.py "$project" status-preview
 ~~~
 
 Read the target repository, commit, revision and entire body. To send this
@@ -96,13 +96,13 @@ for reviewed_revision. The owner supplies GITHUB_TOKEN with commit statuses
 write access to only this repository through a protected environment.
 
 ~~~sh
-python3 relay.py "$project" publish-status "{\"sha256\":\"$reviewed_digest\"}" --key "$vault/sponsor.key" --at "$reviewed_revision"
+python3 pivot.py "$project" publish-status "{\"sha256\":\"$reviewed_digest\"}" --key "$vault/sponsor.key" --at "$reviewed_revision"
 ~~~
 
 The adapter makes a single [commit status request](https://docs.github.com/en/rest/commits/statuses).
 A network error can leave a status on GitHub. Check before retrying.
 For GitHub enforcement, configure [protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-to require `seldon/acceptance` from a trusted source, restrict bypasses and
+to require `pivot/acceptance` from a trusted source, restrict bypasses and
 separate the publisher credential from workers. Test the protection in a
 disposable branch. Restrict all other actors who could set the same status.
 
