@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "agentrelay-0.1.0-rc.1"
+NAME = "the-seldon-protocol-0.1.0-rc.2"
 DOMAINS = {"agent-plugins.org", "agentskills.io", "opensource.org", "docs.python.org",
            "git-scm.com", "developers.openai.com", "learn.chatgpt.com", "help.openai.com",
            "code.claude.com", "docs.openclaw.ai", "hermesagent.com", "docs.github.com"}

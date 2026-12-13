@@ -1,6 +1,7 @@
 .gitignore
 LICENSE.proposed.md
 README.md
+VISION.md
 docs/architecture.md
 docs/integrations.md
 docs/protocol.md

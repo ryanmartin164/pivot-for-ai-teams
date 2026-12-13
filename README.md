@@ -1,6 +1,12 @@
-# AgentRelay · working name
+# The Seldon Protocol
 
-**Who asks whether the plan still makes sense after the build starts?**
+**Your AI agents finished every task. Did they solve the problem?**
+
+Our vision is for every AI project to have an architect who stays through
+the build, remembers who the work is for, and challenges the plan when
+the evidence changes. You decide when to change course.
+
+[Read the vision and why this exists](VISION.md)
 
 The architect stays with the project. A builder can deliver exactly what was
 requested, a verifier can pass it, and an independent reviewer can confirm the

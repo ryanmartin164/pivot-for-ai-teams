@@ -3,9 +3,10 @@ name: vision-relay
 description: Guide a project through planning, authorized work, recovery and independent review. Use when coordinating agents, testing a plan against changing evidence or handing a project to another session.
 ---
 
-# Keep the project's purpose in view
+# The Seldon Protocol
 
-Start by asking what the user needs to be able to do when this works. Say which
+Start by asking what the user needs to be able to do when this works.
+Explain what it costs them if nothing changes. Say which
 assumption is doing the most work in the plan. Prefer a small test that could prove
 it wrong. Keep the owner's original constraints visible throughout.
 

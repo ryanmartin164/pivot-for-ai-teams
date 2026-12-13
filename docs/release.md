@@ -1,4 +1,4 @@
-# Release candidate 0.1.0-rc.1
+# The Seldon Protocol · 0.1.0-rc.2
 
 ## Release note draft
 
@@ -45,12 +45,12 @@ license is a recommendation for the owner. No trademark clearance is claimed.
 
 ## Remaining launch gates
 
-1. Replace the working name. A [similarly named agent framework](https://github.com/AgentWorkforce/relay)
-   already exists. Recheck repository names, registries, domains and trademarks.
+1. Confirm the public name, repository slug, package names and licensing rights.
+   The Seldon Protocol is the working title. Existing Seldon software creates
+   potential confusion. The skill identifier stays vision-relay for compatibility.
 2. Confirm authorship and license, inspect final files and credentials policy,
    then rebuild and test the exact renamed archive.
-3. Pilot one real architect, independent reviewer and replacement worker on
-   synthetic data. Test on each intended host and a private disposable issue.
+3. Repeat the field workflow using the packaged controller and synthetic data. Test on each intended host and a private disposable issue.
    A mock API test cannot demonstrate live permissions or installation.
 4. Get explicit owner approval for the exact public repository, archive and
    announcement. Publish only the reviewed release after that decision.
